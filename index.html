@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mega Interactive Portfolio</title>
+    
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS (Animate On Scroll) CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        /* --- CORE CONFIG & VARIABLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --bg-color: #0a0a16;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary-glow: #00f2fe;
+            --secondary-glow: #4facfe;
+            --text-color: #ffffff;
+            --text-muted: #8a8a9e;
+            --cursor-bg: rgba(0, 242, 254, 0.2);
+        }
+
+        /* Light Mode Theme Alteration */
+        [data-theme="light"] {
+            --bg-color: #f4f4fa;
+            --card-bg: rgba(0, 0, 0, 0.03);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --primary-glow: #4facfe;
+            --secondary-glow: #00f2fe;
+            --text-color: #1a1a2e;
+            --text-muted: #60607a;
+            --cursor-bg: rgba(79, 172, 254, 0.2);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        /* --- BACKGROUND PARTICLES --- */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .main-wrapper {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- LOADING SCREEN --- */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100vh;
+            background: #0a0a16;
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 3px solid transparent;
+            border-top-color: var(--primary-glow);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* --- CUSTOM GLOW CURSOR --- */
+        .custom-cursor {
+            width: 20px; height: 20px;
+            border: 2px solid var(--primary-glow);
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%;
+            padding: 20px 8%;
+            display: flex; justify-content: space-between; align-items: center;
+            backdrop-filter: blur(15px);
+            background: rgba(10, 10, 22, 0.7);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+        [data-theme="light"] nav { background: rgba(244, 244, 250, 0.7); }
+
+        .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: 2px; background: linear-gradient(45deg, var(--primary-glow), var(--secondary-glow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-container { display: flex; align-items: center; gap: 30px; }
+        .nav-links { display: flex; list-style: none; gap: 20px; }
+        .nav-links a { color: var(--text-color); text-decoration: none; font-size: 0.95rem; position: relative; transition: 0.3s; padding: 5px 0; }
+        .nav-links a::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -2px; left: 0; background: var(--primary-glow); transition: width 0.3s; }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* Theme Toggle & Social Controls */
+        .utility-controls { display: flex; align-items: center; gap: 15px; }
+        .theme-toggle { background: transparent; border: 1px solid var(--border-color); color: var(--text-color); width: 35px; height: 35px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .theme-toggle:hover { border-color: var(--primary-glow); box-shadow: 0 0 10px var(--primary-glow); }
+
+        /* Social Sticky Menu Right */
+        .social-sticky { position: fixed; right: 25px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 15px; z-index: 999; }
+        .social-icon-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-color); display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1.2rem; transition: 0.3s; }
+        .social-icon-btn:hover { transform: scale(1.1) translateX(-5px); border-color: var(--primary-glow); color: var(--primary-glow); box-shadow: 0 0 15px var(--primary-glow); }
+
+        /* --- HERO SECTION --- */
+        .hero { min-height: 100vh; display: flex; align-items: center; padding: 0 10%; position: relative; }
+        .hero-layout { display: grid; grid-template-columns: 1.2fr 0.8fr; width: 100%; gap: 50px; align-items: center; margin-top: 80px; }
+        .hero-text h1 { font-size: 3.5rem; font-weight: 800; margin-bottom: 15px; line-height: 1.2; }
+        
+        .typing-container { min-height: 40px; margin-bottom: 25px; }
+        .typing-text { font-size: 1.4rem; color: var(--text-muted); border-right: 2px solid var(--primary-glow); white-space: nowrap; overflow: hidden; animation: typing 4s steps(35, end) infinite, blink 0.75s step-end infinite; width: 0; }
+        @keyframes typing { 0%, 100% { width: 0 } 50%, 80% { width: 100% } }
+        @keyframes blink { from, to { border-color: transparent } 50% { border-color: var(--primary-glow); } }
+
+        /* Profile Image Styling */
+        .hero-image-container { display: flex; justify-content: center; align-items: center; position: relative; }
+        .profile-blob {
+            width: 320px; height: 320px;
+            background: linear-gradient(45deg, var(--primary-glow), var(--secondary-glow));
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            animation: morphBlob 8s ease-in-out infinite;
+            overflow: hidden;
+            border: 4px solid var(--border-color);
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.2);
+        }
+        /* Menggunakan placeholder gambar ilustrasi avatar jika user belum menggantinya */
+        .profile-blob img { width: 100%; height: 100%; object-fit: cover; }
+        @keyframes morphBlob {
+            0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+        }
+
+        /* Shortcut Menu Badges (Author, Designer, Programmer) */
+        .role-shortcuts { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+        .role-badge { padding: 10px 24px; border: 1px solid var(--border-color); background: var(--card-bg); border-radius: 30px; color: var(--text-color); cursor: pointer; text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .role-badge:hover { border-color: var(--primary-glow); background: var(--primary-glow); color: #0a0a16; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,242,254,0.4); }
+
+        .cta-btn { padding: 12px 35px; border: 1px solid var(--primary-glow); background: transparent; color: var(--text-color); font-weight: 600; border-radius: 50px; cursor: pointer; transition: 0.5s; }
+        .cta-btn:hover { background: var(--primary-glow); color: #000; box-shadow: 0 0 25px var(--primary-glow); }
+
+        /* --- STATISTIK ANIMASI --- */
+        .stats-section { padding: 40px 10%; display: flex; justify-content: space-around; flex-wrap: wrap; background: var(--card-bg); border-block: 1px solid var(--border-color); gap: 20px; }
+        .stat-item { text-align: center; }
+        .stat-number { font-size: 2.5rem; font-weight: 800; color: var(--primary-glow); }
+        .stat-label { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* --- SYSTEM DYNAMIC SUB-PAGES --- */
+        .subpage-section { padding: 100px 10% 40px 10%; display: none; }
+        .subpage-section.active { display: block; }
+        .section-title { font-size: 2.5rem; margin-bottom: 10px; font-weight: 800; text-align: center; }
+        .section-subtitle { text-align: center; color: var(--text-muted); margin-bottom: 40px; }
+
+        .subpage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; }
+        
+        /* 3D Card Tilt Base */
+        .interactive-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px;
+            transition: transform 0.1s, border-color 0.3s, box-shadow 0.3s;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .interactive-card:hover { border-color: var(--primary-glow); box-shadow: 0 10px 25px rgba(0,242,254,0.15); }
+        .card-inner { transform: translateZ(30px); }
+        .interactive-card i { font-size: 2rem; color: var(--secondary-glow); margin-bottom: 15px; }
+        .interactive-card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+        .interactive-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+
+        /* --- WORKS / FILTER PROJECTS --- */
+        .filter-container { display: flex; justify-content: center; gap: 15px; margin-bottom: 40px; flex-wrap: wrap; }
+        .filter-btn { padding: 8px 20px; background: transparent; border: 1px solid var(--border-color); color: var(--text-color); border-radius: 20px; cursor: pointer; transition: 0.3s; }
+        .filter-btn.active, .filter-btn:hover { background: var(--primary-glow); color: #000; border-color: var(--primary-glow); }
+        .project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .project-item { display: block; }
+
+        /* --- TIMELINE PERJALANAN HIDUP --- */
+        .timeline-section { padding: 100px 10%; }
+        .timeline-container { position: relative; max-width: 800px; margin: 0 auto; }
+        .timeline-container::after { content: ''; position: absolute; width: 2px; background: var(--border-color); top: 0; bottom: 0; left: 50%; margin-left: -1px; }
+        .timeline-block { position: relative; width: 50%; padding: 20px 40px; box-sizing: border-box; }
+        .timeline-block-left { left: 0; text-align: right; }
+        .timeline-block-right { left: 50%; text-align: left; }
+        .timeline-pointer { position: absolute; width: 16px; height: 16px; right: -8px; top: 25px; background: var(--primary-glow); border-radius: 50%; z-index: 10; box-shadow: 0 0 10px var(--primary-glow); }
+        .timeline-block-right .timeline-pointer { left: -8px; }
+        .timeline-content { padding: 20px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; }
+
+        /* --- SERVICES & CONTACT --- */
+        .services-section { padding: 100px 10%; }
+        .contact-section { padding: 100px 10%; text-align: center; }
+        .contact-btn { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; padding: 14px 40px; background: #25d366; color: #fff; text-decoration: none; border-radius: 50px; font-weight: 600; box-shadow: 0 5px 15px rgba(37,211,102,0.4); transition: 0.3s; }
+        .contact-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(37,211,102,0.6); }
+
+        footer { padding: 40px; text-align: center; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem; }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 992px) {
+            .hero-layout { grid-template-columns: 1fr; text-align: center; }
+            .hero-image-container { order: -1; }
+            .typing-text { margin: 0 auto; }
+            .role-shortcuts { justify-content: center; }
+            .timeline-container::after { left: 31px; }
+            .timeline-block { width: 100%; padding-left: 70px; padding-right: 25px; text-align: left; }
+            .timeline-block-left { left: 0; }
+            .timeline-block-right { left: 0; }
+            .timeline-pointer { left: 23px !important; }
+            .nav-links { display: none; } /* Simplicity for viewport width limit */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- BACKGROUND PARTICLES -->
+    <div id="particles-js"></div>
+
+    <div class="main-wrapper">
+        <!-- CUSTOM GLOW CURSOR -->
+        <div class="custom-cursor" id="cursor"></div>
+
+        <!-- STICKY SOCIAL MEDIA (Floating Right) -->
+        <div class="social-sticky">
+            <a href="https://www.tiktok.com/@amir.ibrahim25" target="_blank" class="social-icon-btn" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="https://www.instagram.com/ruang_tadabbur_/" target="_blank" class="social-icon-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://www.facebook.com/profile.php?id=61554179339468" target="_blank" class="social-icon-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://www.youtube.com/@Falyatadabbar" target="_blank" class="social-icon-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+            <a href="https://wa.me/6287846714123?text=Halo!%0AApa benar ini Kak Amir Ibrahim?" target="_blank" class="social-icon-btn" title="WhatsApp" style="color:#25D366;"><i class="fa-brands fa-whatsapp"></i></a>
+        </div>
+
+        <!-- MAIN HEADER NAVIGATION -->
+        <nav>
+            <div class="logo">Ibnu Behari</div>
+            <div class="nav-container">
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About Me</a></li>
+                    <li><a href="#works">Works</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+                <div class="utility-controls">
+                    <button class="theme-toggle" id="themeBtn" title="Ubah Tema"><i class="fa-solid fa-moon"></i></button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- HERO SECTION (HOME) -->
+        <section class="hero" id="home">
+            <div class="hero-layout">
+                <div class="hero-text" data-aos="fade-right">
+                    <h1>My Name Is<br><span style="color: var(--primary-glow)">AMIR IBRAHIM</span></h1>
+                    <div class="typing-container">
+                        <div class="typing-text">Dari Kata, Menjadi Karya. Dari Gagasan, Menjadi Nyata.</div>
+                    </div>
+                    
+                    <!-- Role Navigation Shortcuts -->
+                    <p style="margin-bottom: 12px; font-size: 0.9rem; color: var(--text-muted)">Halo! Mari berjelajah di portofolio saya...</p>
+                    <div class="role-shortcuts">
+                        <button class="role-badge" onclick="switchSubpage('author')"><i class="fa-solid fa-pen-nib"></i> Author</button>
+                        <button class="role-badge" onclick="switchSubpage('designer')"><i class="fa-solid fa-bezier-curve"></i> Designer</button>
+                        <button class="role-badge" onclick="switchSubpage('programmer')"><i class="fa-solid fa-code"></i> Programmer</button>
+                    </div>
+                    
+                    <button class="cta-btn" onclick="document.getElementById('about').scrollIntoView();">Tentang Saya</button>
+                </div>
+                
+                <!-- Profile Picture Placement -->
+                <div class="hero-image-container" data-aos="fade-left">
+                    <div class="profile-blob">
+                        <!-- Ganti URL src di bawah ini dengan foto resmi Anda asli -->
+                        <img src="www.png" alt="Profile Picture">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATISTIK ANIMASI ANIMATED NUMBERS -->
+        <section class="stats-section">
+            <div class="stat-item" data-aos="zoom-in">
+                <div class="stat-number" data-target="3"></div>
+                <div class="stat-label">Bidang Keahlian</div>
+            </div>
+            <div class="stat-item" data-aos="zoom-in" data-aos-delay="100">
+                <div class="stat-number" data-target="100">0</div>
+                <div class="stat-label">Artikel & Konten Ditulis</div>
+            </div>
+            <div class="stat-item" data-aos="zoom-in" data-aos-delay="200">
+                <div class="stat-number" data-target="5">0</div>
+                <div class="stat-label">Tahun Belajar Mandiri %</div>
+            </div>
+        </section>
+
+        <!-- DYNAMIC PAGE: AUTHOR -->
+        <section id="author" class="subpage-section">
+            <h2 class="section-title">Author Hub</h2>
+            <p class="section-subtitle">Menyediakan layanan penulisan profesional untuk berbagai kebutuhan, dengan mengutamakan kualitas, kejelasan, dan nilai yang berdampak. Berikut beberapa bidang yang dapat saya bantu:</p>
+            <div class="subpage-grid">
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-book-quran"></i><h3>Artikel Keislaman</h3><p>Kajian literatur dan esai refleksi nilai keagamaan kontemporer.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-newspaper"></i><h3>Artikel Umum / Blog</h3><p>Analisis tren, opini publik, edukasi teknik bebas terstruktur.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-hashtag"></i><h3>Caption Social Media</h3><p>Copywriting mikro persuasif khusus optimasi engagement media sosial.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-feather"></i><h3>Puisi</h3><p>Rangkaian baris rima estetik, curahan rasa emosional yang mendalam.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-quote-left"></i><h3>Quotes</h3><p>Kata bijak orisinal, untaian motivasi visual pengunggah semangat.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-comments"></i><h3>Opini</h3><p>Artikel kritis menanggapi diskursus sosial terkini dengan data valid.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-book-open"></i><h3>Storytelling</h3><p>Narasi kreatif pembangun koneksi emosional dengan pembaca.</p></div></div>
+            </div>
+        </section>
+
+        <!-- DYNAMIC PAGE: DESIGNER -->
+        <section id="designer" class="subpage-section">
+            <h2 class="section-title">Designer Portfolio</h2>
+            <p class="section-subtitle">Aset visual seni digital, rancang grafis komersial dan studi fungsional.</p>
+            <div class="subpage-grid">
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-window-restore"></i><h3>UI/UX Design</h3><p>Reka bentuk sistem antarmuka komprehensif, wireframe hingga high-fidelity prototype.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-palette"></i><h3>Poster Design</h3><p>Kreasi media cetak digital info-grafis komunikatif bernilai seni tinggi.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-photo-film"></i><h3>Social Media Design</h3><p>Pembuatan layout post, feed carousel feed, dan banner promosi estetik.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-briefcase"></i><h3>Branding Project</h3><p>Konseptualisasi identitas visual korporat komplit panduan guideline.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-id-badge"></i><h3>Logo Design</h3><p>Simbol filosofis minimalis ikonik, representasi kuat sebuah jenama bisnis.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-compass-drafting"></i><h3>Landing Page Design</h3><p>Tata letak konversional satu halaman optimalisasi konversi pengunjung web.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-magnifying-glass-chart"></i><h3>Design Case Study</h3><p>Bedah masalah, riset persona, keputusan solusi desain terukur.</p></div></div>
+            </div>
+        </section>
+
+        <!-- DYNAMIC PAGE: PROGRAMMER -->
+        <section id="programmer" class="subpage-section">
+            <h2 class="section-title">Programmer Lab</h2>
+            <p class="section-subtitle">Implementasi baris kode arsitektur komputasi dan pengembangan sistem web.</p>
+            <div class="subpage-grid">
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-globe"></i><h3>Web Projects</h3><p>Pembuatan website perusahaan responsif, optimalisasi SEO dan aksesibilitas.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-code-branch"></i><h3>Frontend Projects</h3><p>Pemodelan interaksi antarmuka dinamis modern memakai Framework populer.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-server"></i><h3>Backend Projects</h3><p>Perancangan struktur data tangguh, rest-API, keamanan server logic.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-layer-group"></i><h3>Fullstack Apps</h3><p>Aplikasi menyeluruh end-to-end terintegrasi database realtime.</p></div></div>
+                <div class="interactive-card" data-tilt><div class="card-inner"><i class="fa-solid fa-flask"></i><h3>Experiments</h3><p>Eksperimen script algoritma canggih, pemanfaatan library web mutakhir.</p></div></div>
+            </div>
+        </section>
+
+        <!-- ABOUT ME SECTION & TIMELINE -->
+        <section class="timeline-section" id="about">
+            <h2 class="section-title" data-aos="fade-up">Perjalanan Hidup</h2>
+            <p class="section-subtitle" data-aos="fade-up">Perkembangan karir dan kehidupan saya.</p>
+            
+            <div class="timeline-container">
+                <div class="timeline-block timeline-block-left" data-aos="fade-right">
+                    <div class="timeline-pointer"></div>
+                    <div class="timeline-content">
+                        <h4 style="color:var(--primary-glow)">2021 - Penulis Artikel Keislaman</h4>
+                        <p style="font-size:0.85rem; color: var(--text-muted); margin-top:5px;">Mengawali perjalanan dengan menulis artikel-artikel keislaman sebagai sarana belajar, berbagi ilmu, dan menyebarkan manfaat.</p>
+                    </div>
+                </div>
+                <div class="timeline-block timeline-block-right" data-aos="fade-left">
+                    <div class="timeline-pointer"></div>
+                    <div class="timeline-content">
+                        <h4 style="color:var(--secondary-glow)">2023 - Designer Pesantren</h4>
+                        <p style="font-size:0.85rem; color: var(--text-muted); margin-top:5px;">Mulai mengembangkan kemampuan desain untuk mendukung media dakwah, pendidikan, dan kebutuhan publikasi pesantren.</p>
+                    </div>
+                </div>
+                <div class="timeline-block timeline-block-left" data-aos="fade-right">
+                    <div class="timeline-pointer"></div>
+                    <div class="timeline-content">
+                        <h4 style="color:var(--primary-glow)">2026 - Seorang Programmer</h4>
+                        <p style="font-size:0.85rem; color: var(--text-muted); margin-top:5px;">Memasuki dunia pemrograman dan pengembangan web untuk menciptakan solusi digital yang kreatif dan bermanfaat.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORKS SECTION WITH FILTER -->
+        <section class="services-section" id="works">
+            <h2 class="section-title" data-aos="fade-up">Karya Unggulan</h2>
+            <div class="filter-container" data-aos="fade-up">
+                <button class="filter-btn active" onclick="filterGallery('all')">Semua</button>
+                <button class="filter-btn" onclick="filterGallery('author')">Karya Tulis</button>
+                <button class="filter-btn" onclick="filterGallery('design')">Desain</button>
+                <button class="filter-btn" onclick="filterGallery('code')">Kode</button>
+            </div>
+
+            <div class="project-grid" id="projectGrid">
+                <!-- Project Card 1 -->
+                <div class="interactive-card project-item author" data-aos="zoom-in" data-tilt>
+                    <div class="card-inner">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                        <h3>Buku Esai Kontemporer</h3>
+                        <p>Kompilasi opini publik terstruktur yang diterbitkan dalam media cetak lokal.</p>
+                    </div>
+                </div>
+                <!-- Project Card 2 -->
+                <div class="interactive-card project-item design" data-aos="zoom-in" data-aos-delay="100" data-tilt>
+                    <div class="card-inner">
+                        <i class="fa-brands fa-figma"></i>
+                        <h3>Mobile E-Commerce UI</h3>
+                        <p>Prototipe aplikasi belanja online interaktif dengan micro-interactions kompleks.</p>
+                    </div>
+                </div>
+                <!-- Project Card 3 -->
+                <div class="interactive-card project-item code" data-aos="zoom-in" data-aos-delay="200" data-tilt>
+                    <div class="card-inner">
+                        <i class="fa-solid fa-cubes"></i>
+                        <h3>SAAS Dashboard App</h3>
+                        <p>Sistem manajemen data cloud terintegrasi dengan chart grafik analitik termutakhir.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICES SECTION -->
+        <section class="services-section" id="services">
+            <h2 class="section-title" data-aos="fade-up">Layanan Kami</h2>
+            <p class="section-subtitle" data-aos="fade-up">Solusi digital menyeluruh yang siap membantu pertumbuhan bisnis Anda.</p>
+            <div class="subpage-grid">
+                <div class="interactive-card" data-aos="fade-up" data-tilt><div class="card-inner"><i class="fa-solid fa-pen-fancy"></i><h3>Content & Creative Writing</h3><p>Penulisan profesional berkarakter kuat disesuaikan target audiens.</p></div></div>
+                <div class="interactive-card" data-aos="fade-up" data-aos-delay="100" data-tilt><div class="card-inner"><i class="fa-solid fa-wand-magic-sparkles"></i><h3>Visual Branding Design</h3><p>Transformasi wajah bisnis melalui identitas visual modern memikat.</p></div></div>
+                <div class="interactive-card" data-aos="fade-up" data-aos-delay="200" data-tilt><div class="card-inner"><i class="fa-solid fa-terminal"></i><h3>Full-stack Development</h3><p>Pembuatan web aplikasi performa tinggi yang aman, dinamis dan terukur.</p></div></div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section class="contact-section" id="contact" data-aos="zoom-in">
+            <h2 class="section-title">Mari Mulai Berkolaborasi!</h2>
+            <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 20px auto;">Punya proyek menarik atau sekadar ingin berdiskusi? Jangan ragu untuk menghubungi saya melalui kontak WhatsApp di bawah ini.</p>
+            <a href="https://wa.me/6287846714123?text=Halo!%0AApa benar ini Kak Amir Ibrahim?" target="_blank" class="contact-btn">
+                <i class="fa-brands fa-whatsapp"></i> Hubungi via WhatsApp
+            </a>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>&copy; 2026 Creative Portfolio Hub. Hak Cipta Dilindungi.</p>
+        </footer>
+    </div>
+
+    <!-- EXTERNAL DEPENDENCIES (SCRIPTS) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+
+    <script>
+        // --- 1. LOADER INITIALIZATION ---
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => {
+                loader.style.visibility = 'hidden';
+                // Trigger AOS & Counter setelah halaman selesai loading
+                AOS.init({ duration: 1000, once: true });
+                animateCounters();
+            }, 500);
+        });
+
+        // --- 2. CUSTOM GLOW CURSOR WITH HOVER ---
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+        document.querySelectorAll('a, button, .interactive-card, .role-badge').forEach(elem => {
+            elem.addEventListener('mouseenter', () => {
+                cursor.style.width = '45px'; cursor.style.height = '45px';
+                cursor.style.backgroundColor = 'var(--cursor-bg)';
+            });
+            elem.addEventListener('mouseleave', () => {
+                cursor.style.width = '20px'; cursor.style.height = '20px';
+                cursor.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // --- 3. DYNAMIC SUB-PAGES SYSTEM ---
+        function switchSubpage(targetId) {
+            // Sembunyikan semua subpage
+            document.querySelectorAll('.subpage-section').forEach(page => page.classList.remove('active'));
+            
+            // Ambil element target
+            const targetPage = document.getElementById(targetId);
+            targetPage.classList.add('active');
+            
+            // Scroll otomatis menuju sub-page target dengan halus
+            targetPage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // Animasi kemunculan elemen di dalam grid menggunakan GSAP
+            gsap.fromTo(`#${targetId} .interactive-card`, 
+                { opacity: 0, y: 30, scale: 0.9 }, 
+                { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.08, ease: "power2.out" }
+            );
+        }
+
+        // --- 4. VANILLA TILT CONTROLLER (3D CARD EFFECT) ---
+        function initTilt() {
+            VanillaTilt.init(document.querySelectorAll("[data-tilt]"), {
+                max: 15, speed: 400, glare: true, "max-glare": 0.15
+            });
+        }
+        initTilt();
+
+        // --- 5. PORTFOLIO FILTER SYSTEM ---
+        function filterGallery(category) {
+            const items = document.querySelectorAll('.project-item');
+            
+            // Perbarui status kelas aktif tombol filter
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            items.forEach(item => {
+                if (category === 'all' || item.classList.contains(category)) {
+                    item.style.display = 'block';
+                    gsap.fromTo(item, { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4 });
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // --- 6. DARK / LIGHT THEME TOGGLE ---
+        const themeBtn = document.getElementById('themeBtn');
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            if (currentTheme === 'light') {
+                document.body.removeAttribute('data-theme');
+                themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+            } else {
+                document.body.setAttribute('data-theme', 'light');
+                themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+            }
+        });
+
+        // --- 7. ANIMATED NUMBERS COUNTER ---
+        function animateCounters() {
+    const counters = document.querySelectorAll('.stat-number');
+
+    counters.forEach(counter => {
+        const target = +counter.getAttribute('data-target');
+
+        const countIt = () => {
+            const current = parseInt(counter.innerText) || 0;
+            const increment = target / 50;
+
+            if (current < target) {
+                counter.innerText = Math.ceil(current + increment) + '+';
+                setTimeout(countIt, 30);
+            } else {
+                counter.innerText = target + '+';
+            }
+        };
+
+        countIt();
+    });
+}
+
+        // --- 8. PARTICLES JS CONFIGURATION ---
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 60, density: { enable: true, value_area: 800 } },
+                color: { value: "#00f2fe" },
+                shape: { type: "circle" },
+                opacity: { value: 0.2, random: true },
+                size: { value: 3, random: true },
+                line_linked: { enable: true, distance: 150, color: "#4facfe", opacity: 0.15, width: 1 },
+                move: { enable: true, speed: 2, direction: "none", random: false, straight: false, out_mode: "out" }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: { onhover: { enable: true, mode: "bubble" }, onclick: { enable: true, mode: "push" } },
+                modes: { bubble: { distance: 200, size: 6, duration: 2, opacity: 0.5 } }
+            }
+        });
+    </script>
+</body>
+</html>
